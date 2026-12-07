@@ -62,6 +62,11 @@ jobs:
         # reading the stale copy simply behaves by the old rule.
         run: python scripts/sync_skill_blocks.py
 
+      - name: Comment-policy scan reads wrapped comments
+        # The scan matched one line at a time, so a banned phrase that wraps
+        # onto a second comment line was invisible to it.
+        run: python scripts/test_comment_policy.py
+
       - name: Translation coverage
         run: python scripts/i18n_coverage.py
 

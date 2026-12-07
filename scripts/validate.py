@@ -7,6 +7,7 @@ authorIds/withAuthorIds, order work IDs, spoiler boundaries, and inline
 
 Usage: python scripts/validate.py
 """
+import bisect
 import datetime
 import glob
 import os
@@ -1440,29 +1441,56 @@ def main():
     # prose is NOT scanned - a Cosmere synopsis legitimately describes librarians
     # "whose curators collect souls as readily as books", and a scan that cannot
     # tell that from coordination would train everyone to ignore it.
-    in_note = False
+    #
+    # A banned phrase is matched across a whole wrapped comment block (or a
+    # whole `note:` scalar), not line by line: a phrase that wraps ("left for a
+    # future" / "pass to finish") is as much a leak as one that fits, and two
+    # live instances on the Garrett wing slipped past a line-by-line scan and
+    # were found by a manual read (orrery-content#1140). A block ends at a blank
+    # line, a key, or any line that is not a comment, so unrelated comments
+    # never join into a phrase neither of them wrote.
+    def scan_block(block, is_pt, path):
+        if not block:
+            return
+        text = " ".join(t for _, t in block)
+        starts, pos = [], 0
+        for _, t in block:
+            starts.append(pos)
+            pos += len(t) + 1
+        hits = {}  # first hit per starting line, English before pt-PT
+        patterns = [PROCESS_COMMENT] + ([PROCESS_COMMENT_PT] if is_pt else [])
+        for pat in patterns:
+            for m in pat.finditer(text):
+                n = block[bisect.bisect_right(starts, m.start()) - 1][0]
+                hits.setdefault(n, m.group(0))
+        for n, phrase in sorted(hits.items()):
+            warn(
+                rel(path),
+                f"line {n}: comment reads as pipeline narration "
+                f"('{phrase}') - content comments carry data "
+                f"decisions and sources only (docs/CURATION.md)",
+            )
+
     for path in glob.glob(os.path.join(ROOT, "content", "**", "*.yaml"), recursive=True):
         is_pt = os.sep.join(["content", "i18n", "pt-PT"]) in path
         try:
             with open(path, encoding="utf-8") as f:
-                for n, line in enumerate(f, 1):
-                    stripped = line.strip()
-                    if re.match(r"^-?\s*\w+:", stripped):
-                        in_note = bool(re.match(r"^-?\s*note:", stripped))
-                    if not stripped.startswith("#") and not in_note:
-                        continue
-                    m = PROCESS_COMMENT.search(stripped)
-                    if not m and is_pt:
-                        m = PROCESS_COMMENT_PT.search(stripped)
-                    if m:
-                        warn(
-                            rel(path),
-                            f"line {n}: comment reads as pipeline narration "
-                            f"('{m.group(0)}') - content comments carry data "
-                            f"decisions and sources only (docs/CURATION.md)",
-                        )
+                lines = f.read().split("\n")
         except OSError:
-            pass
+            continue
+        in_note, block = False, []
+        for n, line in enumerate(lines, 1):
+            stripped = line.strip()
+            if re.match(r"^-?\s*\w+:", stripped):
+                scan_block(block, is_pt, path)
+                block = []
+                in_note = bool(re.match(r"^-?\s*note:", stripped))
+            if stripped and (stripped.startswith("#") or in_note):
+                block.append((n, stripped.lstrip("#").strip() if stripped.startswith("#") else stripped))
+            else:
+                scan_block(block, is_pt, path)
+                block = []
+        scan_block(block, is_pt, path)
 
     # An exemption that has stopped being needed is an error. Without this the
     # allowlist is a place debt goes to be forgotten: the asset gets
