@@ -77,7 +77,6 @@ kind: author                    # author | shared-universe | series
 description: >
   One-line essence. May use [[work:...|links]].
 authorIds: [stephen-king]       # global author ids (content/authors/)
-themePreset: literary-noir
 features: {}                    # see Capabilities above; optional
 startHere:                      # optional; powers the wizard (see below)
   paths: [...]
@@ -948,7 +947,6 @@ levers are content: the app supplies only the curated *set* each choice picks
 from.
 
 ```yaml
-preset: literary-noir
 palette: { bg: "#15110d", surface: "#1f1913", ink: "#ece3d4", muted: "#9a8f7e", accent: "#b04a34" }
 displayFace: fraunces
 signature: beam
@@ -958,13 +956,22 @@ notes: >
 
 - `palette` keys: `bg`, `surface`, `ink`, `muted`, `accent` (each becomes a CSS
   custom property on the franchise's pages).
-- `displayFace`: one of the app's curated serifs - `fraunces`, `spectral`,
-  `sourceSerif`. An unknown value falls back to the default rather than
-  breaking the page. Adding a face is a deliberate app-side design decision;
-  propose one in the PR if a franchise genuinely needs it.
+- `displayFace`: one of the app's curated serifs - `fraunces` (the default),
+  `spectral`, `sourceSerif`, `instrument-serif`. An unknown value falls back
+  to the default rather than breaking the page. Adding a face is a deliberate
+  app-side design decision; propose one in the PR if a franchise genuinely
+  needs it.
 - `signature`: the one signature element - `beam` (a bold accent rail the works
   string along), `thread` (a quiet hairline; the default), `rule` (a firm
-  architectural line), or `none`.
+  architectural line), `filament` (a single lit hairline strand), or `none`
+  (no branded signature; it renders the same quiet hairline as `thread`).
+
+There is no `preset`. `theme.yaml`'s `preset` and `franchise.yaml`'s
+`themePreset` are not fields: the app removed `preset` from its `Theme` type
+(rfsbraz/orrery#183) and nothing reads `themePreset`. Many existing wings
+still carry one; it is inert, harmless, and not to be added to a new wing.
+The `displayFace` and `signature` sets above mirror the app's `lib/theme.ts`,
+and `validate.py` warns on any other value.
 
 ### theme.art: the wing's visual language for generated sketches
 
