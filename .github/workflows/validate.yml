@@ -65,6 +65,11 @@ jobs:
       - name: Translation coverage
         run: python scripts/i18n_coverage.py
 
+      - name: Coverage counts pseudonym notes
+        # i18n_coverage.py never walked `pseudonyms[].note`, so an author file
+        # read as fully translated while its pseudonym notes shipped in English.
+        run: python scripts/test_i18n_coverage.py
+
   i18n-regression:
     # A partially translated locale is a valid state, so coverage is not
     # required to be complete. What is not acceptable is a file that WAS

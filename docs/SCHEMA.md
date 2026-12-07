@@ -818,6 +818,19 @@ translation carries only the prose fields and never restates structure
 `python scripts/i18n_coverage.py` reports, per locale, which prose files are
 fully covered, partial, or missing entirely. CI runs it on every PR.
 
+Per author file it counts `bio`, each `lifeEvents` entry's prose, each
+`heteronyms` entry's `bio` and events, and each `pseudonyms[].note`. A
+pseudonym has no `id`, so the overlay repeats the pseudonym's `name` (the join
+key, never translated) beside the translated `note`:
+
+```yaml
+# content/i18n/pt-PT/authors/stephen-king.yaml
+- id: stephen-king
+  pseudonyms:
+    - name: Richard Bachman
+      note: "..."
+```
+
 It exists because of a real failure: translation work was split by franchise,
 and the files belonging to **no** franchise - the shared `events/global.yaml`,
 co-author bios - were silently skipped and shipped in
