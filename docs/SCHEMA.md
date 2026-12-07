@@ -568,9 +568,20 @@ falls back to search links and OpenLibrary covers when a work has no edition.
   publisher: Editorial Presença
   year: 2004
   coverUrl: null                 # optional; else derived from ISBN/OLID
-  note: Optional curator aside.
+  note: Curator-only aside; never shown to a reader (see below).
   sources: ["https://www.wook.pt/..."]
 ```
+
+**`note` on an edition has no reader.** The app strips `note` from works, eras,
+events and editions before anything is handed to a page (`withoutNote` in the
+app's `lib/content/index.ts`, rfsbraz/orrery#106: a note often names the spoiler
+a synopsis withholds, so it must not reach the client), and the `Edition` type
+has no such field. It is for the next curator - why an ISBN is deliberately
+absent, which source disagreed - and is subject to the comment policy
+(CURATION §2). Do not write reader-shaped copy there expecting it to appear:
+nothing renders an edition's `note`, and a change that wants it to
+would be an app change. The `note`s that *are* reader-facing are
+`startHere.paths[].note` and `pseudonyms[].note`.
 
 ### readUrl: a free, legal, complete text
 
