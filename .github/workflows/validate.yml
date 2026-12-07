@@ -56,6 +56,12 @@ jobs:
         # placeholder was `null`, and validation rejected the wings every Monday.
         run: python scripts/test_enrich.py
 
+      - name: Theme docs match the implemented theme system
+        # SCHEMA.md and the franchise-research example documented a removed
+        # `preset`, an unread `themePreset`, and display-face and signature
+        # lists that had fallen behind the app.
+        run: python scripts/test_schema_theme_docs.py
+
       - name: Skill blocks are in sync
         # The sanctuary and tooling blocks are duplicated verbatim into every
         # SKILL.md. Editing one copy and not the rest is silent: the agent
