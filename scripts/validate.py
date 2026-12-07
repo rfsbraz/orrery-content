@@ -984,7 +984,14 @@ def main():
         # co-author or a contributor, not an unfinished wing.
         life = a.get("lifeEvents") or []
         born = str(a.get("born") or "")
-        if life and born and not any(str(e.get("date") or "") == born for e in life):
+        if life and not born:
+            # `born: null` is legitimate when the year cannot be sourced (Luis
+            # de Camoes: 1524 or 1525, no register). The floor cannot run
+            # without a date, and that must be visible rather than a silent
+            # pass - the timeline's opening goes unchecked (orrery-content#1140).
+            warn(rel(path), f"{a.get('id','?')}: born is null, so the birth-floor check "
+                            "cannot run - the timeline's opening is unchecked")
+        elif life and not any(str(e.get("date") or "") == born for e in life):
             warn(rel(path), f"{a.get('id','?')}: no lifeEvent dated to born ({born}) - "
                             "the timeline opens mid-life, with no birthplace")
     gpath = os.path.join(ROOT, "content", "events", "global.yaml")
