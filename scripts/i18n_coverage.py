@@ -84,6 +84,15 @@ def slots(path, fields):
             for f in ("title", "description", "quote"):
                 if nested.get(f):
                     out.add((f"{key}/lifeEvents/{nkey}", f))
+        # `pseudonyms[].note` is rendered verbatim by the author page, and an
+        # overlay's own `pseudonyms` array is its only translation path. The
+        # entries have no `id`, so the app merges them by `name` and so does
+        # this: keyed on the name, a translator reordering the list does not
+        # change the slot. Left out, an author file reported complete while
+        # every pseudonym note still shipped in English (orrery-content#1140).
+        for pen in (i.get("pseudonyms") or []):
+            if isinstance(pen, dict) and pen.get("name") and pen.get("note"):
+                out.add((f"{key}/pseudonyms/{pen['name']}", "note"))
         # `heteronyms` (SCHEMA.md) is a list nested under an author entity,
         # the same shape as lifeEvents - each one carries its own translatable
         # `bio` and its own `lifeEvents`, and neither was walked here before,
