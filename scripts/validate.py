@@ -1478,15 +1478,28 @@ def main():
                 lines = f.read().split("\n")
         except OSError:
             continue
-        in_note, block = False, []
+        # A `note:` scalar runs for as long as its lines are indented deeper
+        # than the key; the first line at or above the key's column ends it.
+        # Tracking the column, not the look of a line, is what keeps prose such
+        # as "Status: left for a future" inside the note, and a comment sitting
+        # under it out of it.
+        note_col, block = None, []
         for n, line in enumerate(lines, 1):
             stripped = line.strip()
-            if re.match(r"^-?\s*\w+:", stripped):
+            indent = len(line) - len(line.lstrip())
+            if stripped and note_col is not None and indent <= note_col:
+                scan_block(block, is_pt, path)
+                block, note_col = [], None
+            if note_col is None and re.match(r"^-?\s*\w+:", stripped):
                 scan_block(block, is_pt, path)
                 block = []
-                in_note = bool(re.match(r"^-?\s*note:", stripped))
-            if stripped and (stripped.startswith("#") or in_note):
-                block.append((n, stripped.lstrip("#").strip() if stripped.startswith("#") else stripped))
+                m = re.match(r"^(\s*-?\s*)note:", line)
+                if m:
+                    note_col = len(m.group(1))
+            if stripped and note_col is not None:
+                block.append((n, stripped))
+            elif stripped.startswith("#"):
+                block.append((n, stripped.lstrip("#").strip()))
             else:
                 scan_block(block, is_pt, path)
                 block = []
