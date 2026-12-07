@@ -117,6 +117,48 @@ class WrappedComments(unittest.TestCase):
         ))
         self.assertEqual(hits, [])
 
+    def test_key_like_prose_inside_a_note_does_not_end_the_note(self):
+        # Copilot review on #1229: "Status:" looks like a key once indentation
+        # is stripped, which used to close the note before the phrase was read.
+        hits = narration_hits(author(
+            "note: >\n"
+            "  Status: left for a future\n"
+            "  pass to finish.\n"
+            "bio: x\n"
+        ))
+        self.assertEqual([(h[1], h[2]) for h in hits], [(4, "for a future pass")])
+
+    def test_a_comment_after_a_note_is_not_joined_to_it(self):
+        # Copilot review on #1229: the note's last line and the comment under
+        # it are two passages; neither contains the phrase.
+        hits = narration_hits(author(
+            "note: The manuscript is titled For a Future\n"
+            "# Pass is the surname used in the registry.\n"
+            "bio: x\n"
+        ))
+        self.assertEqual(hits, [])
+
+    def test_a_comment_after_an_indented_note_scalar_is_not_joined_to_it(self):
+        hits = narration_hits(author(
+            "lifeEvents:\n"
+            "  - id: e\n"
+            "    note: >\n"
+            "      Held out under the two-source bar, see For a Future\n"
+            "    # Pass is the surname used in the registry.\n"
+            "    title: T\n"
+        ))
+        self.assertEqual(hits, [])
+
+    def test_the_next_list_item_ends_a_note(self):
+        hits = narration_hits(author(
+            "lifeEvents:\n"
+            "  - note: >\n"
+            "      For a Future\n"
+            "  - id: e\n"
+            "    title: Pass the salt\n"
+        ))
+        self.assertEqual(hits, [])
+
     def test_reader_facing_prose_is_not_scanned(self):
         hits = narration_hits(author(
             "bio: >\n"
