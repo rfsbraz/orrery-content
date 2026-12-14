@@ -280,7 +280,6 @@ name: Stephen King
 kind: author                       # author | shared-universe | series
 description: One-line essence.
 authorIds: [stephen-king]
-themePreset: pulp-horror
 ```
 
 **content/authors/&lt;slug&gt;.yaml** (one global file per author)
@@ -313,10 +312,9 @@ sources: ["https://..."]
 
 **theme.yaml**
 ```yaml
-preset: pulp-horror
 palette: { bg: "#...", accent: "#...", ink: "#..." }
-displayFace: fraunces              # fraunces | spectral | sourceSerif - closed set
-signature: beam                    # beam | thread | rule | none - closed set
+displayFace: fraunces              # fraunces | spectral | sourceSerif | instrument-serif - closed set
+signature: beam                    # beam | thread | rule | filament | none - closed set
 ```
 
 ## Field notes
