@@ -46,6 +46,11 @@ jobs:
       - name: Validate canon content
         run: python scripts/validate.py
 
+      - name: Null born does not silence the birth-floor check
+        # `if life and born and ...` switched the check off for any author
+        # whose birth year cannot be sourced, with nothing saying so.
+        run: python scripts/test_birth_floor.py
+
       - name: Chroma key despills a corona
         # The despill shipped broken and stayed broken for five assets because
         # nothing measured its output. This test fails against the old formula.
@@ -55,6 +60,12 @@ jobs:
         # The weekly enrich run wrote a second `openLibrary:` under works whose
         # placeholder was `null`, and validation rejected the wings every Monday.
         run: python scripts/test_enrich.py
+
+      - name: Content facts stay internally consistent
+        # Narrow regressions for prose claims that validate.py cannot see,
+        # such as stacked "favourite" attributions or mutually contradictory
+        # dates. Added when a content-error issue needs a failing check first.
+        run: python scripts/test_content_facts.py
 
       - name: Theme docs match the implemented theme system
         # SCHEMA.md and the franchise-research example documented a removed
@@ -68,8 +79,19 @@ jobs:
         # reading the stale copy simply behaves by the old rule.
         run: python scripts/sync_skill_blocks.py
 
+      - name: Wheel of Time succession facts agree
+        # The franchise event and the Sanderson life event once disagreed on
+        # which Mistborn book Harriet McDougal had read in 2007. The trilogy
+        # ending was not published until 2008.
+        run: python scripts/test_wot_succession.py
+
       - name: Translation coverage
         run: python scripts/i18n_coverage.py
+
+      - name: Coverage counts pseudonym notes
+        # i18n_coverage.py never walked `pseudonyms[].note`, so an author file
+        # read as fully translated while its pseudonym notes shipped in English.
+        run: python scripts/test_i18n_coverage.py
 
   i18n-regression:
     # A partially translated locale is a valid state, so coverage is not

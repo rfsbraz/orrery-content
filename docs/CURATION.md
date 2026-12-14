@@ -303,9 +303,12 @@ still not optional: a river that opens mid-career drops the reader on a
 stranger, and every later event is measured against a place they were never
 given. The layout grammar has always agreed - `full-bleed-vista`'s first listed
 use is "birthplace" (docs/LAYOUT.md). `validate.py` warns when an author with
-`lifeEvents` has none dated to `born`. Six wings opened mid-life before the
-check existed, because the ranking below is a *press* ranking and a birth is
-not a press fact.
+`lifeEvents` has none dated to `born`. Where `born: null` (a year that cannot
+honestly be sourced) the check has no date to run against, so it warns that it
+cannot run instead of passing in silence; the warning is the record that the
+opening is unchecked, not a demand to invent a year. Six wings opened
+mid-life before the check existed, because the ranking below is a *press*
+ranking and a birth is not a press fact.
 
 What changes a reading, ranked - spend effort at the top:
 
