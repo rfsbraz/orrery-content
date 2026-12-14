@@ -46,6 +46,11 @@ jobs:
       - name: Validate canon content
         run: python scripts/validate.py
 
+      - name: Null born does not silence the birth-floor check
+        # `if life and born and ...` switched the check off for any author
+        # whose birth year cannot be sourced, with nothing saying so.
+        run: python scripts/test_birth_floor.py
+
       - name: Chroma key despills a corona
         # The despill shipped broken and stayed broken for five assets because
         # nothing measured its output. This test fails against the old formula.
