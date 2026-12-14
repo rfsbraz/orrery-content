@@ -73,6 +73,11 @@ jobs:
         # reading the stale copy simply behaves by the old rule.
         run: python scripts/sync_skill_blocks.py
 
+      - name: Comment-policy scan reads wrapped comments
+        # The scan matched one line at a time, so a banned phrase that wraps
+        # onto a second comment line was invisible to it.
+        run: python scripts/test_comment_policy.py
+
       - name: Wheel of Time succession facts agree
         # The franchise event and the Sanderson life event once disagreed on
         # which Mistborn book Harriet McDougal had read in 2007. The trilogy

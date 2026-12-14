@@ -115,8 +115,11 @@ Where process context matters, it lives in the right channel: **handoffs**
 bodies** for the durable record of what was done and rejected, **git history**
 for when and in what order.
 
-`validate.py` warns on pipeline vocabulary inside content comments. The
-warning is a question, not a verdict - but answer it before merging.
+`validate.py` warns on pipeline vocabulary inside content comments. It reads a
+wrapped comment block (or a `note:` scalar) as one passage, so a phrase that
+wraps onto the next line is caught and reported at the line it starts on;
+comments separated by a blank line or a key are never joined. The warning is a
+question, not a verdict - but answer it before merging.
 
 Because pointing at this section is exactly what failed - every skill already
 said "runs under CURATION.md" while its agent wrote to a colleague anyway - the
