@@ -140,7 +140,7 @@ class OpenLibrary(Provider):
         data = get_json(url, interval=self.interval) or {}
         out = []
         for e in data.get("entries", []):
-            langs = [l.get("key", "").rsplit("/", 1)[-1] for l in e.get("languages", [])]
+            langs = [lang.get("key", "").rsplit("/", 1)[-1] for lang in e.get("languages", [])]
             isbn13 = (e.get("isbn_13") or [None])[0]
             covers = e.get("covers") or []
             out.append(MetaRecord(

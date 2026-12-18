@@ -18,6 +18,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  lint:
+    # Correctness lint for the Python tooling. Content YAML is out of scope.
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install ruff
+      - name: Ruff
+        run: ruff check scripts/
+
   validate:
     # A wing build pushes to its own PR dozens of times while still draft -
     # the pipeline's own worktree-merge-push cycle per stage. None of that is

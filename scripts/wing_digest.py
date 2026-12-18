@@ -127,7 +127,7 @@ def main() -> int:
         print(f"\n# works outside every era: {len(rows)}")
     else:
         rows = works
-        print(f"\n# all works (flags: S synopsis, C cover, E edition, N note)")
+        print("\n# all works (flags: S synopsis, C cover, E edition, N note)")
 
     for w in sorted(rows, key=lambda w: (w.get("published", 0), w["id"])):
         print(f"  {w.get('published','?')}  {flags(w, editioned)}  "

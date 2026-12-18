@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import yaml  # noqa: E402
 
-from core import ROOT, MetaRecord, isbn13_ok, region_of  # noqa: E402
+from core import ROOT, isbn13_ok, region_of  # noqa: E402
 from providers import ALL, BY_NAME, OpenLibrary  # noqa: E402
 
 # Lowercase throughout: values are compared against a lowered candidate
@@ -110,7 +110,8 @@ def check_covers(slug: str) -> int:
     non-anglophone ISBNs. Those render as broken images and no validator sees
     them, so they are checked here.
     """
-    import urllib.request, urllib.error
+    import urllib.request
+    import urllib.error
     from core import UA
     works = wing_works(slug)
     eds = wing_editions(slug)
@@ -260,7 +261,8 @@ def download_covers(rows: list[dict], out_dir: str) -> int:
     down here in one call; a reader then opens a handful of local files instead
     of paying a round trip per image.
     """
-    import urllib.request, urllib.error
+    import urllib.request
+    import urllib.error
     from core import UA
     os.makedirs(out_dir, exist_ok=True)
     got = 0

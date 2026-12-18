@@ -377,7 +377,7 @@ def redraw(wing: str, apply: bool) -> int:
         label = "asset:needs-art" if has_prompt(num) else "asset:needs-redraw"
         plan.append((key, num, issue["state"], label))
 
-    ready = sum(1 for _, _, _, l in plan if l == "asset:needs-art")
+    ready = sum(1 for _, _, _, planned_label in plan if planned_label == "asset:needs-art")
     for key, num, state, label in plan:
         print(f"  redraw   #{num:<5} {key:<58} {state.lower():<7} -> {label}")
     print(f"\n  {len(plan)} asset(s): {ready} with a prompt already written, "
@@ -397,7 +397,7 @@ def redraw(wing: str, apply: bool) -> int:
         # Remove the other lifecycle labels so the state machine keeps its
         # "one label at a time" property; --add-label alone would leave an
         # asset sitting at needs-prompt AND needs-art.
-        stale = [l for l in LABELS if l != label]
+        stale = [name for name in LABELS if name != label]
         gh("issue", "edit", str(num), "--repo", REPO,
            "--add-label", label,
            *sum((["--remove-label", s] for s in stale), []),
@@ -468,7 +468,7 @@ def main() -> int:
             # An asset that exists is NOT proof the issue is finished. See
             # KEEP_OPEN: the queue reads the filesystem, and the filesystem
             # cannot tell a finished asset from one being replaced.
-            labels = {l.get("name") for l in (issue.get("labels") or [])}
+            labels = {label.get("name") for label in (issue.get("labels") or [])}
             held = labels & KEEP_OPEN
             if held:
                 print(f"  keep     #{issue['number']} {key} ({', '.join(sorted(held))})")
@@ -493,7 +493,7 @@ def main() -> int:
                 continue
             if issue["state"] != "OPEN":
                 continue
-            labels = {l.get("name") for l in (issue.get("labels") or [])}
+            labels = {label.get("name") for label in (issue.get("labels") or [])}
             held = labels & KEEP_OPEN
             if held:
                 print(f"  keep     #{issue['number']} {key} ({', '.join(sorted(held))})")

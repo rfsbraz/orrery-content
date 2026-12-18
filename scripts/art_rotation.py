@@ -226,7 +226,7 @@ def pacing_problems(org_rows) -> tuple[list[str], str]:
                 f"across {len(window)} cells) - far apart in the counts, together on the page")
 
     bar = {LOUD: "#", MID: "=", QUIET: "."}
-    return problems, "".join(bar[l] for l in levels)
+    return problems, "".join(bar[level] for level in levels)
 
 
 def load(*parts):

@@ -36,7 +36,6 @@ REPO = "rfsbraz/orrery-content"
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-import yaml  # noqa: E402
 
 sys.path.insert(0, SCRIPTS)
 # One reading of an asset issue, shared with `art_gate.py` and the `Art ready`
@@ -213,7 +212,7 @@ def main() -> int:
         # webp -> correct-filename path gets proven end to end without
         # touching real content.
         if spec.get("demo"):
-            print(f"        demo asset - files written, no content entry to update")
+            print("        demo asset - files written, no content entry to update")
             done += 1
             processed.append((num, True))
             continue

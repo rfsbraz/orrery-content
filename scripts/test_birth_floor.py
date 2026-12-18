@@ -12,7 +12,6 @@ Each case runs the real validate.py, copied beside a throwaway content tree
 (ROOT is derived from the script's location), and reads its warnings.
 """
 import os
-import re
 import shutil
 import subprocess
 import sys
@@ -42,11 +41,11 @@ def warnings_for(author_yaml):
             [sys.executable, os.path.join(root, "scripts", "validate.py")],
             capture_output=True, text=True, encoding="utf-8",
         )
-        return run.returncode, [l.strip() for l in run.stdout.splitlines() if l.strip().startswith("~")]
+        return run.returncode, [line.strip() for line in run.stdout.splitlines() if line.strip().startswith("~")]
 
 
 def about_a(lines):
-    return [l for l in lines if "a.yaml" in l and "birth" in l.lower()]
+    return [line for line in lines if "a.yaml" in line and "birth" in line.lower()]
 
 
 class BirthFloor(unittest.TestCase):

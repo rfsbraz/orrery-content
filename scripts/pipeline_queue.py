@@ -117,7 +117,7 @@ def next_author(as_json: bool) -> int:
         name = re.sub(r"^\[wing\]\s*", "", it["title"]).strip()
         m = SLUG_IN_BODY.search(it.get("body") or "")
         slug = m.group(1) if m else slugify(name)
-        names = {l.get("name") for l in (it.get("labels") or [])}
+        names = {label.get("name") for label in (it.get("labels") or [])}
         if wing_built(slug):
             status = "built"
         elif f"wing/{slug}" in branches or any(slug in b for b in branches):

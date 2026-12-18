@@ -111,7 +111,7 @@ def main():
     try:
         out = subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "aura_density.py")],
                              cwd=ROOT, capture_output=True, text=True, timeout=60).stdout
-        aura_line = next((l for l in out.splitlines() if l.strip().startswith(args.slug)), "")
+        aura_line = next((line for line in out.splitlines() if line.strip().startswith(args.slug)), "")
     except (OSError, subprocess.TimeoutExpired):
         pass
     if aura_line:
