@@ -1370,7 +1370,6 @@ def main():
     # is a spoiler a reader cannot un-read.
     def scan_unhonoured(loc, node, path="", inside_event=False):
         if isinstance(node, dict):
-            here = path.split(".")[-1]
             # Events are dicts carrying `impact`.
             honours = inside_event or "impact" in node
             if "spoilerAfter" in node and not honours:
